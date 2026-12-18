@@ -82,7 +82,7 @@ this is a mitigation in front of it.
 
 The agent is built for release 8, so it loads on a JVM of release 8 or
 newer. A premain that cannot install the guard prints
-`java-exec guard not installed: ...` and returns, so the JVM starts
+`java-exec: not installed: ...` and returns, so the JVM starts
 without the guard rather than not at all.
 
 The agent reaches a JVM two ways:

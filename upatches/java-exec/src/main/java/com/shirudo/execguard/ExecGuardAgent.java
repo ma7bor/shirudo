@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Authors of shirudo
 package com.shirudo.execguard;
 
+import com.shirudo.agent.v1.Runner;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -49,21 +50,22 @@ public final class ExecGuardAgent {
                 .getCodeSource().getLocation().toURI()), args[0]);
     }
 
-    /** -javaagent entry: applies the guard as the JVM starts, and never stops the JVM. */
+    /**
+     * -javaagent entry: applies the guard as the JVM starts, and never stops
+     * the JVM. shirudo hands the agent the options "1:<property>=<value>":
+     * Runner checks their version, runs the install and sets that property
+     * once the guard is in, which tells shirudo that this JVM has it.
+     */
     public static void premain(String args, Instrumentation instrumentation) {
-        try {
-            install(instrumentation);
-        } catch (Throwable t) {
-            System.err.println("java-exec guard not installed: " + t);
-        }
+        Runner.premain("java-exec", args, options -> install(instrumentation));
     }
 
     /** Dynamic-attach entry: applies the guard to a running JVM, or fails the attach. */
     public static void agentmain(String args, Instrumentation instrumentation) throws Exception {
         try {
-            install(instrumentation);
+            Runner.agentmain(args, options -> install(instrumentation));
         } catch (Exception e) {
-            System.err.println("java-exec guard not installed: " + e);
+            System.err.println("java-exec: not installed: " + e);
             throw e;
         }
     }
