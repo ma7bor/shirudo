@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Authors of shirudo
 package com.shirudo.deserialguard;
 
+import com.shirudo.agent.v1.Runner;
 import java.lang.instrument.Instrumentation;
 
 /**
@@ -16,13 +17,16 @@ public final class DeserialGuardAgent {
 
     private DeserialGuardAgent() {}
 
-    /** -javaagent entry: applies the guard as the JVM starts, and never stops the JVM. */
+    /**
+     * -javaagent entry: applies the guard as the JVM starts, and never stops
+     * the JVM. shirudo hands the agent the options "1:<property>=<value>":
+     * Runner checks their version, runs the install and sets that property
+     * once the guard is in, which tells shirudo that this JVM has it. A guard
+     * that is not installed is said on stderr, and the JVM starts without it
+     * and without the property.
+     */
     public static void premain(String args, Instrumentation instrumentation) {
-        try {
-            install();
-        } catch (Throwable t) {
-            System.err.println("Deserialization guard not installed: " + t);
-        }
+        Runner.premain("java-deserial", args, options -> require(install()));
     }
 
     /**
@@ -30,7 +34,12 @@ public final class DeserialGuardAgent {
      * attach, so that java -jar java-deserial.jar exits non-zero.
      */
     public static void agentmain(String args, Instrumentation instrumentation) throws Exception {
-        if (!install()) throw new IllegalStateException("Deserialization guard not installed");
+        Runner.agentmain(args, options -> require(install()));
+    }
+
+    /** A guard that is not in this JVM is an install that failed, for Runner. */
+    private static void require(boolean installed) {
+        if (!installed) throw new IllegalStateException("Deserialization guard not installed");
     }
 
     /** The feature release of this JVM: 8 for "1.8", 17 for "17". */

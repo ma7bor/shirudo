@@ -27,7 +27,11 @@ start=$PWD
 cd "$pkg"
 rm -rf target
 mkdir -p target/classes
-javac --release 8 -Xlint:-options -d target/classes src/com/shirudo/deserialguard/DeserialGuardAgent.java
+# The class that runs every agent from its entry points is compiled into the
+# jar, for release 8 like the premain that calls it.
+javac --release 8 -Xlint:-options -d target/classes ../java-agent/src/com/shirudo/agent/v1/*.java
+javac --release 8 -Xlint:-options -cp target/classes -d target/classes \
+	src/com/shirudo/deserialguard/DeserialGuardAgent.java
 javac --release 9 -Xlint:-options -cp target/classes -d target/classes \
 	src/com/shirudo/deserialguard/DeserialGuardInstaller.java
 cat > target/MANIFEST.MF <<'MF'
@@ -35,6 +39,7 @@ Manifest-Version: 1.0
 Premain-Class: com.shirudo.deserialguard.DeserialGuardAgent
 Agent-Class: com.shirudo.deserialguard.DeserialGuardAgent
 Main-Class: com.shirudo.deserialguard.DeserialGuardInstaller
+Shirudo-Agent-Version: 1
 MF
 jar cfm java-deserial.jar target/MANIFEST.MF -C target/classes .
 

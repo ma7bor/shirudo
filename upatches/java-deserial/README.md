@@ -72,7 +72,7 @@ The guard needs a JVM of release 9 or newer. Its premain is built for
 release 8, so a Java 8 JVM that the shirudo `JAVA_TOOL_OPTIONS` reach
 still starts: it prints
 `Deserialization guard not installed: it needs a JVM of release 9 or newer, this one is 8`
-and runs without the guard.
+and `java-deserial: not installed: ...`, and runs without the guard.
 
 On release 17 and newer the JDK fixes the filter factory once it is
 set, by `jdk.serialFilterFactory` or by the application, and once the
@@ -84,10 +84,16 @@ guards the streams that set no filter of their own.
 
 When it cannot do that either, because a JVM-wide filter is already
 set, or when anything else stops it, such as a security manager without
-`SerializablePermission("serialFilter")`, it prints one
-`Deserialization guard not installed: ...` line. At JVM start the JVM
-then runs without the guard, rather than not starting; an attach fails,
-and `java -jar java-deserial.jar <pid>` exits non-zero.
+`SerializablePermission("serialFilter")`, it prints a
+`java-deserial: not installed: ...` line. At JVM start the JVM then runs
+without the guard, rather than not starting; an attach fails, and
+`java -jar java-deserial.jar <pid>` exits non-zero.
+
+The entry points run through the shared `com.shirudo.agent.v1.Runner`
+(`Shirudo-Agent-Version: 1`): it sets the system property that shirudo
+names in the agent's options, `shirudo.agent.java-deserial` for this
+upatch, only once the guard is installed, and refuses options of
+another version.
 
 The agent reaches a JVM two ways:
 
